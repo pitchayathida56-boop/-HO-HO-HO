@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HO HO HO SPA - ร้านสปาแปลงโฉมซานต้า</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- ป้ายหน้าร้านและแถบสถานะ -->
+        <header class="shop-header">
+            <div class="shop-sign">
+                <h1>🎅 HO HO HO SPA</h1>
+                <span class="shop-subtitle">ร้านสปาหน้าใส & แปลงโฉมซานต้าคลอส</span>
+            </div>
+            <div class="stats">
+                <span class="badge">🎄 ด่านที่: <b id="level-num">1</b></span>
+                <span class="badge">💰 รายได้ร้าน: <b id="money-num">0</b> บ.</span>
+                <button id="open-shop-btn" class="shop-btn">🛍️ สั่งของเข้าร้าน</button>
+            </div>
+        </header>
+
+        <!-- แถบลูกค้าต่อแถวรอคิวหน้าร้าน -->
+        <section class="queue-bar">
+            <div class="queue-label">🚶‍♂️ คิวลูกค้าหน้าร้าน:</div>
+            <div class="queue-line" id="customer-queue"></div>
+        </section>
+
+        <!-- พื้นที่ให้บริการในร้าน -->
+        <main id="game-stage" class="salon-interior">
+            <!-- หน้าจอที่ 1 & 2: เตียงสปาและห้องแต่งตัว -->
+            <div id="spa-dressup-view" class="stage-view">
+                <div class="instruction-box" id="instruction-text">
+                    คิวที่ 1: แตะคีบหนอนออกจากใบหน้าลูกค้าให้หมด!
+                </div>
+
+                <!-- กระจกสปา & เก้าอี้ลูกค้า -->
+                <div class="mirror-frame">
+                    <div class="mirror-lights">✨ 🎄 ✨ 🎄 ✨</div>
+                    <canvas id="game-canvas" width="360" height="400"></canvas>
+                </div>
+
+                <!-- โต๊ะวางอุปกรณ์สปา -->
+                <div id="spa-tools" class="tools-tray">
+                    <button class="tool-btn active" data-tool="tweezers">🥢 คีมคีบหนอน (<span id="worm-count">0</span>)</button>
+                    <button class="tool-btn" data-tool="popper">📍 ที่กดสิว (<span id="pimple-count">0</span>)</button>
+                    <button class="tool-btn" data-tool="sponge">🧽 ฟองน้ำขัดคราบ</button>
+                    <button class="tool-btn" data-tool="cream">🧴 ครีมหน้าใส</button>
+                    <button id="auto-clean-btn" class="helper-btn hidden">✨ ช่วยขัดคราบที่เหลือ</button>
+                </div>
+
+                <!-- ตู้เสื้อผ้าซานต้าในร้าน -->
+                <div id="dressup-tools" class="dressup-panel hidden">
+                    <div class="dressup-grid">
+                        <div class="selector-box">
+                            <label>🎩 ทรงหมวก:</label>
+                            <div id="hat-options" class="opt-row"></div>
+                        </div>
+                        <div class="selector-box">
+                            <label>🧔 ทรงหนวดเครา:</label>
+                            <div id="beard-options" class="opt-row"></div>
+                        </div>
+                        <div class="selector-box">
+                            <label>👓 แว่นตา:</label>
+                            <div id="glasses-options" class="opt-row"></div>
+                        </div>
+                        <div class="selector-box">
+                            <label>🧥 ชุดซานต้า:</label>
+                            <div id="suit-options" class="opt-row"></div>
+                        </div>
+                    </div>
+                    <button id="go-deliver-btn" class="action-btn hidden">🛷 ส่งลูกค้าออกไปแจกของขวัญ!</button>
+                </div>
+            </div>
+
+            <!-- หน้าจอที่ 3: มินิเกมแจกของขวัญ -->
+            <div id="delivery-view" class="stage-view hidden">
+                <div class="instruction-box" id="delivery-instruction">
+                    แตะเลือกของขวัญด้านล่าง แล้วแตะส่งให้เด็กๆ! (เหลืออีก <b id="kids-left">0</b> คน)
+                </div>
+                <div class="kids-grid" id="kids-area"></div>
+                <div class="gift-bag" id="gift-bag"></div>
+            </div>
+        </main>
+
+        <!-- หน้าต่างร้านค้าสั่งซื้ออุปกรณ์และชุด -->
+        <div id="shop-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>🛍️ สั่งชุดซานต้า & ของขวัญเข้าร้าน</h2>
+                    <button id="close-shop-btn" class="close-btn">✖</button>
+                </div>
+                <p>นำรายได้ของร้านมาปลดล็อกชุดซานต้าใหม่ๆ และของขวัญ เพื่อรับโบนัสเงินเพิ่มทุกด่าน!</p>
+                <div class="shop-grid" id="shop-items-container"></div>
+            </div>
+        </div>
+
+        <!-- หน้าต่างสรุปผลรับเงินเข้าร้าน -->
+        <div id="level-complete-modal" class="modal hidden">
+            <div class="modal-content text-center">
+                <h2>🎉 HO HO HO! บริการประทับใจ!</h2>
+                <p id="reward-summary" style="margin: 15px 0; font-size: 1.1rem;"></p>
+                <button id="next-level-btn" class="action-btn">เรียกคิวลูกค้าคนต่อไป ➡️</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
